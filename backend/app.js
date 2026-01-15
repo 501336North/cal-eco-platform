@@ -1,5 +1,6 @@
 const express = require('express');
 const cors = require('cors');
+const helmet = require('helmet');
 const http = require('http');
 const dotenv = require('dotenv');
 const config = require('./config');
@@ -17,11 +18,12 @@ require('./services/cron.service');
 const app = express();
 const server = http.createServer(app);
 
-// Initialize Socket.IO
+// Initialize Socket.IO with configured CORS
 const io = require('socket.io')(server, {
   cors: {
-    origin: '*',
+    origin: config.CORS_ORIGINS,
     methods: ['GET', 'POST'],
+    credentials: true,
   },
 });
 
@@ -31,10 +33,23 @@ socketService.initializeSocket(io);
 dotenv.config({ path: `${config.nodeEnv}.env` });
 app.set('env', config.nodeEnv);
 
-// Middleware
-app.use(cors());
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+// Security middleware
+app.use(helmet({
+  contentSecurityPolicy: config.nodeEnv === 'production' ? undefined : false,
+  crossOriginEmbedderPolicy: false,
+}));
+
+// CORS configuration with explicit origins
+app.use(cors({
+  origin: config.CORS_ORIGINS,
+  credentials: true,
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization', 'X-Webhook-Signature'],
+}));
+
+// Body parsing with size limits
+app.use(express.json({ limit: config.MAX_REQUEST_SIZE }));
+app.use(express.urlencoded({ extended: true, limit: config.MAX_REQUEST_SIZE }));
 
 // Health check
 app.get('/', (req, res) => {

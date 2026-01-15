@@ -1,6 +1,5 @@
 import axios from "axios";
 import { ACCESS_TOKEN_LOCAL_STORAGE } from "../constants/common";
-import { Navigate } from "react-router";
 
 const http = axios.create({
   baseURL: process.env.REACT_APP_BACKEND_URL,
@@ -21,9 +20,11 @@ http.interceptors.response.use(
     return config;
   },
   (error) => {
-    if (error.status === 401 || error.response.status === 401) {
+    if (error.status === 401 || error.response?.status === 401) {
       localStorage.removeItem(ACCESS_TOKEN_LOCAL_STORAGE);
-      Navigate({ to: "/" });
+      // Navigate component cannot be used outside React render cycle
+      // Use window.location for programmatic navigation from interceptors
+      window.location.href = '/';
       return;
     }
     return Promise.reject(error);

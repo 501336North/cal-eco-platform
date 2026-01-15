@@ -118,7 +118,10 @@ exports.userRegister = async (req, res) => {
         }
     } catch (error) {
         logger.error('User registration error:', error);
-        next(error);
+        return res.status(200).send({
+            success: false,
+            msg: "Something went wrong please try again."
+        });
     }
 }
 
@@ -157,10 +160,10 @@ exports.getTransactionHistory = async (req, res) => {
         }
 
     } catch (err) {
+        logger.error('Get transaction history error:', err);
         return res.status(200).send({
             success: false,
-            msg: "User not registered due to internal error",
-            err
+            msg: "User not registered due to internal error"
         });
     }
 }
@@ -186,10 +189,10 @@ exports.getWithdrawHistory = async (req, res) => {
         }
 
     } catch (err) {
+        logger.error('Get withdraw history error:', err);
         return res.status(200).send({
             success: false,
-            msg: "User not registered due to internal error",
-            err
+            msg: "User not registered due to internal error"
         });
     }
 }
@@ -217,10 +220,10 @@ exports.getReferralUsersList = async (req, res, next) => {
         }
 
     } catch (err) {
+        logger.error('Get referral users list error:', err);
         return res.status(200).send({
             success: false,
-            msg: "User not registered due to internal error",
-            err
+            msg: "User not registered due to internal error"
         });
     }
 }
@@ -247,10 +250,10 @@ exports.getPlanDetails = async (req, res) => {
         }
 
     } catch (err) {
+        logger.error('Get plan details error:', err);
         return res.status(200).send({
             success: false,
-            msg: "User not registered due to internal error",
-            err
+            msg: "User not registered due to internal error"
         });
     }
 }
@@ -289,10 +292,10 @@ exports.depositBUSD = async (req, res) => {
         }
 
     } catch (err) {
+        logger.error('Deposit BUSD error:', err);
         return res.status(200).send({
             success: false,
-            msg: "User not registered due to internal error",
-            err
+            msg: "User not registered due to internal error"
         });
     }
 }
@@ -300,6 +303,32 @@ exports.depositBUSD = async (req, res) => {
 
 exports.addStaking = async (req, res) => {
     try {
+        // Validate quantity - must be a positive integer
+        const quantity = req.body.quantity;
+        if (quantity === undefined || quantity === null) {
+            return res.status(200).send({
+                success: false,
+                msg: "Quantity is required"
+            });
+        }
+        if (typeof quantity !== 'number' || isNaN(quantity) || !Number.isFinite(quantity)) {
+            return res.status(200).send({
+                success: false,
+                msg: "Invalid quantity - must be a number"
+            });
+        }
+        if (!Number.isInteger(quantity)) {
+            return res.status(200).send({
+                success: false,
+                msg: "Invalid quantity - must be an integer"
+            });
+        }
+        if (quantity <= 0) {
+            return res.status(200).send({
+                success: false,
+                msg: "Invalid quantity - must be a positive integer"
+            });
+        }
 
         req.body.user_id = req.user_id;
         req.body.address = req.address;
@@ -336,11 +365,10 @@ exports.addStaking = async (req, res) => {
             }
         }
     } catch (err) {
-        console.log('err', err)
+        logger.error('Add staking error:', err);
         return res.status(200).send({
             success: false,
-            msg: "User not registered due to internal error",
-            err
+            msg: "User not registered due to internal error"
         });
     }
 }
@@ -379,10 +407,10 @@ exports.getStakingHistory = async (req, res) => {
         }
 
     } catch (err) {
+        logger.error('Get staking history error:', err);
         return res.status(200).send({
             success: false,
-            msg: "User not registered due to internal error",
-            err
+            msg: "User not registered due to internal error"
         });
     }
 }
@@ -483,11 +511,10 @@ exports.SellPlan = async (req, res) => {
         }
 
     } catch (err) {
-        console.log('err', err)
+        logger.error('Sell plan error:', err);
         return res.status(200).send({
             success: false,
-            msg: "User not registered due to internal error",
-            err
+            msg: "User not registered due to internal error"
         });
     }
 }
@@ -514,10 +541,10 @@ exports.getTotalBalance = async (req, res) => {
         }
 
     } catch (err) {
+        logger.error('Get total balance error:', err);
         return res.status(200).send({
             success: false,
-            msg: "User not registered due to internal error",
-            err
+            msg: "User not registered due to internal error"
         });
     }
 }
@@ -543,10 +570,10 @@ exports.getTotalInvested = async (req, res) => {
         }
 
     } catch (err) {
+        logger.error('Get total invested error:', err);
         return res.status(200).send({
             success: false,
-            msg: "User not registered due to internal error",
-            err
+            msg: "User not registered due to internal error"
         });
     }
 }
@@ -624,7 +651,10 @@ exports.WithdrawCrypto = async (req, res) => {
         }
     } catch (error) {
         logger.error('Withdraw crypto error:', error);
-        next(error);
+        return res.status(200).send({
+            success: false,
+            msg: "Something went wrong please try again."
+        });
     }
 }
 

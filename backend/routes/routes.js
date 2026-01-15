@@ -43,9 +43,34 @@ router.get('/getstakingdetail', ensureWebTokenForAdmin, adminController.getStaki
 router.get('/getstakingearningdetail', ensureWebTokenForAdmin, adminController.getStakingEarningDetail);
 router.get('/getdepositbusd', ensureWebTokenForAdmin, adminController.getdepositBUSDDetail);
 
-// Image serving route
+// Image serving route with path traversal prevention
 router.get('/images/:image', (req, res) => {
-  const imagePath = path.resolve(process.cwd(), 'uploads', req.params.image);
+  const imageName = req.params.image;
+
+  // Decode and check for path traversal attempts
+  const decoded = decodeURIComponent(imageName);
+  const doubleDecoded = decodeURIComponent(decoded);
+
+  // Reject any traversal patterns
+  const traversalPatterns = ['..', '/', '\\', '%2e', '%2f', '%5c'];
+  const hasTraversal = traversalPatterns.some(pattern =>
+    imageName.toLowerCase().includes(pattern) ||
+    decoded.toLowerCase().includes(pattern) ||
+    doubleDecoded.toLowerCase().includes(pattern)
+  );
+
+  if (hasTraversal) {
+    return res.status(400).json({ success: false, message: 'Invalid image path' });
+  }
+
+  const uploadsDir = path.resolve(process.cwd(), 'uploads');
+  const imagePath = path.resolve(uploadsDir, imageName);
+
+  // Verify the resolved path is within uploads directory
+  if (!imagePath.startsWith(uploadsDir + path.sep) && imagePath !== uploadsDir) {
+    return res.status(400).json({ success: false, message: 'Invalid image path' });
+  }
+
   res.sendFile(imagePath, (err) => {
     if (err) {
       res.status(404).json({ success: false, message: 'Image not found' });

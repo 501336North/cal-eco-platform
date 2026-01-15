@@ -29,6 +29,7 @@
     "form-data": "^4.0.1",
     "formidable": "^3.5.1",
     "fs": "^0.0.1-security",
+    "helmet": "^8.1.0",
     "image-thumbnail": "^1.0.13",
     "jsonwebtoken": "^9.0.2",
     "multer": "^2.0.0",
@@ -52,5 +53,9 @@
     "xlsx": "^0.18.5",
     "xrpl": "^3.1.0"
   },
-  "description": ""
+  "description": "",
+  "devDependencies": {
+    "jest": "^30.2.0",
+    "supertest": "^7.2.2"
+  }
 }

@@ -586,10 +586,6 @@ class MockDataService {
   getAllTransactions() {
     return Array.from(this.transactions.values()).sort((a, b) => b.id - a.id);
   }
-
-  getAllStaking() {
-    return Array.from(this.staking.values()).sort((a, b) => b.id - a.id);
-  }
 }
 
 // Export singleton instance

@@ -1,47 +1,53 @@
 const jwt = require('jsonwebtoken');
 const config = require('../config');
 
-function ensureWebToken(req, res, next) {
-  const token = req.headers['authorization'];
-  if (!token) {
-    return res.sendStatus(403);
+/**
+ * Extract token from Authorization header
+ * Supports both "Bearer <token>" and raw token formats
+ */
+function extractToken(authHeader) {
+  if (!authHeader) return null;
+  if (authHeader.startsWith('Bearer ')) {
+    return authHeader.slice(7);
   }
-  jwt.verify(token, config.JWT_SECRET_KEY, async function (err, _data) {
+  return authHeader;
+}
+
+function ensureWebToken(req, res, next) {
+  const token = extractToken(req.headers['authorization']);
+
+  if (!token) {
+    return res.status(401).json({ success: false, msg: 'Authentication required' });
+  }
+
+  jwt.verify(token, config.JWT_SECRET_KEY, (err, decoded) => {
     if (err) {
-      return res.sendStatus(403);
+      return res.status(401).json({ success: false, msg: 'Invalid or expired token' });
     }
-    try {
-      const decoded = await jwt.decode(token, { complete: true, json: true });
-      req.user = decoded['payload'];
-      req.user_id = req.user.id;
-      req.email = req.user.email;
-      req.address = req.user.address;
-      return next();
-    } catch (_e) {
-      return res.sendStatus(403);
-    }
+    req.user = decoded;
+    req.user_id = decoded.id;
+    req.email = decoded.email;
+    req.address = decoded.address;
+    return next();
   });
 }
 
 function ensureWebTokenForAdmin(req, res, next) {
-  const token = req.headers['authorization'];
+  const token = extractToken(req.headers['authorization']);
+
   if (!token) {
-    return res.sendStatus(403);
+    return res.status(401).json({ success: false, msg: 'Authentication required' });
   }
-  jwt.verify(token, config.JWT_SECRET_KEY, async function (err, _data) {
+
+  jwt.verify(token, config.JWT_SECRET_KEY, (err, decoded) => {
     if (err) {
-      return res.sendStatus(403);
+      return res.status(401).json({ success: false, msg: 'Invalid or expired token' });
     }
-    try {
-      const decoded = await jwt.decode(token, { complete: true, json: true });
-      req.user = decoded['payload'];
-      if (req.user.role != 'cpadmin') {
-        return res.sendStatus(403);
-      }
-      return next();
-    } catch (_e) {
-      return res.sendStatus(403);
+    if (decoded.role !== 'cpadmin') {
+      return res.status(403).json({ success: false, msg: 'Admin access required' });
     }
+    req.user = decoded;
+    return next();
   });
 }
 

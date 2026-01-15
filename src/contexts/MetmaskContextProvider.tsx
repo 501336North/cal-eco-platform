@@ -75,14 +75,20 @@ const MetmaskContextProvider: React.FC<{
   const setContracts = async () => {
     if (provider) {
       try {
+        // Get Infura key from environment variables
+        const infuraKey = process.env.REACT_APP_INFURA_KEY;
+        if (!infuraKey) {
+          throw new Error('REACT_APP_INFURA_KEY environment variable is required');
+        }
+
         // Create ethers providers for contract interactions
         const httpProvider = new ethers.providers.JsonRpcProvider(
-          "https://polygon-mumbai.infura.io/v3/9aa3d95b3bc440fa88ea12eaa4456161"
+          `https://polygon-mumbai.infura.io/v3/${infuraKey}`
         );
-        
+
         // Create WebSocket provider for socket connections
         const wsProvider = new ethers.providers.WebSocketProvider(
-          "wss://polygon-mumbai.infura.io/ws/v3/9aa3d95b3bc440fa88ea12eaa4456161"
+          `wss://polygon-mumbai.infura.io/ws/v3/${infuraKey}`
         );
         
         const eacContract = new ethers.Contract(
